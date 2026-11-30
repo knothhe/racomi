@@ -421,5 +421,10 @@ func removeKnown(root string, previous manifest) error {
 	if err := directory.Remove(manifestName); err != nil {
 		return err
 	}
+	// Windows keeps a directory in use while os.Root holds its handle. Close
+	// it before removing the now-empty backup itself; the defer covers errors.
+	if err := directory.Close(); err != nil {
+		return err
+	}
 	return os.Remove(root)
 }
