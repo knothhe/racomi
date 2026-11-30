@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -34,6 +35,7 @@ type AppState struct {
 }
 
 type Service struct {
+	cli                 *cliServer
 	initializationError error
 	lifecycle           lifecycleState
 	desktop             *desktopRuntime
@@ -133,6 +135,11 @@ func Attach(service *Service, app *application.App) {
 // ServiceStartup runs after the platform environment is ready and before windows
 // are opened, so the first native background follows the system appearance.
 func (s *Service) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
+	if s.app != nil {
+		if err := s.startCLI(ctx); err != nil {
+			log.Printf("CLI unavailable: %v", err)
+		}
+	}
 	s.startCloudSync(ctx)
 	if s.app != nil {
 		application.InvokeAsync(func() { s.startUpdater() })
@@ -147,6 +154,7 @@ func (s *Service) ServiceStartup(ctx context.Context, _ application.ServiceOptio
 // Stop the temporary OAuth listener when the desktop application exits. A
 // window close alone does not revoke an existing Cloudflare connection.
 func (s *Service) ServiceShutdown() error {
+	s.stopCLI()
 	s.CancelR2OAuth()
 	if s.r2 != nil {
 		s.r2.workers.Wait()

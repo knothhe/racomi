@@ -186,7 +186,23 @@ function Build-App {
             $flags += " -X racomi/internal/buildinfo.$entry"
         }
         if ($oauthClientID) { $flags += " -X racomi/internal/desktop.cloudflareOAuthClientID=$oauthClientID" }
-        Invoke-Tool $Go @('build', '-trimpath', '-tags', 'production', '-ldflags', $flags, '-o', 'bin/racomi.exe', '.')
+        # The CLI is a console executable. It is embedded for explicit Settings
+        # installation; GUI install and app updates never add commands to PATH.
+        $cliFlags = '-s -w'
+        foreach ($entry in @("Version=$Version", "Number=$BuildNumber", "Commit=$commit", "Dirty=$dirty", "Channel=$Channel", "Executor=$executor")) {
+            $cliFlags += " -X racomi/internal/buildinfo.$entry"
+        }
+        $cliName = if ($Channel -eq 'dev') { 'racomi-dev.exe' } else { 'racomi.exe' }
+        $cliPath = Join-Path 'bin/cli' $cliName
+        New-Item -ItemType Directory -Force bin/cli | Out-Null
+        $previousCGO = $env:CGO_ENABLED
+        try {
+            $env:CGO_ENABLED = '0'
+            Invoke-Tool $Go @('build', '-trimpath', '-ldflags', $cliFlags, '-o', $cliPath, './cmd/racomi')
+        } finally { $env:CGO_ENABLED = $previousCGO }
+        New-Item -ItemType Directory -Force internal/cliinstall/payload | Out-Null
+        Copy-Item -LiteralPath $cliPath -Destination internal/cliinstall/payload/racomi-cli.bin -Force
+        Invoke-Tool $Go @('build', '-trimpath', '-tags', 'production,bundledcli', '-ldflags', $flags, '-o', 'bin/racomi.exe', '.')
     } finally {
         if (Test-Path -LiteralPath $resource) { Remove-Item -LiteralPath $resource }
     }

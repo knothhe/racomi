@@ -1,6 +1,22 @@
 import type { en } from "./en";
 
 export const zhTW = {
+  "刷新": "重新整理",
+  "命令行工具": "命令列工具",
+  "仅在点击安装后写入命令行工具，不会自动修改 PATH。使用 CLI 时请保持 racomi 运行。": "僅在點擊安裝後寫入命令列工具，不會自動修改 PATH。使用 CLI 時請保持 racomi 執行。",
+  "CLI 有可用更新，请点击更新。": "CLI 有可用更新，請點擊更新。",
+  "CLI 已安装。": "CLI 已安裝。",
+  "CLI 尚未安装。": "CLI 尚未安裝。",
+  "CLI 已卸载。": "CLI 已解除安裝。",
+  "此开发构建未包含 CLI，请使用打包构建。": "此開發構建未包含 CLI，請使用打包構建。",
+  "请将 CLI 安装目录放到 PATH 最前面，优先于同名桌面启动命令：{0}": "請將 CLI 安裝目錄放到 PATH 最前面，優先於同名桌面啟動命令：{0}",
+  "正在检查 CLI 状态…": "正在檢查 CLI 狀態…",
+  "更新 CLI": "更新 CLI",
+  "安装 CLI": "安裝 CLI",
+  "卸载 CLI": "解除安裝 CLI",
+  "正在安装 CLI…": "正在安裝 CLI…",
+  "正在卸载 CLI…": "正在解除安裝 CLI…",
+
   "Choose which versions to keep to continue syncing.": "選擇要保留的版本後，才能繼續同步。",
   "Keep all local versions": "全部保留本機",
   "Keep all cloud versions": "全部保留雲端",

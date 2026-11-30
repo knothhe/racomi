@@ -1,6 +1,22 @@
 import type { en } from "./en";
 
 export const zhCN = {
+  "刷新": "刷新",
+  "命令行工具": "命令行工具",
+  "仅在点击安装后写入命令行工具，不会自动修改 PATH。使用 CLI 时请保持 racomi 运行。": "仅在点击安装后写入命令行工具，不会自动修改 PATH。使用 CLI 时请保持 racomi 运行。",
+  "CLI 有可用更新，请点击更新。": "CLI 有可用更新，请点击更新。",
+  "CLI 已安装。": "CLI 已安装。",
+  "CLI 尚未安装。": "CLI 尚未安装。",
+  "CLI 已卸载。": "CLI 已卸载。",
+  "此开发构建未包含 CLI，请使用打包构建。": "此开发构建未包含 CLI，请使用打包构建。",
+  "请将 CLI 安装目录放到 PATH 最前面，优先于同名桌面启动命令：{0}": "请将 CLI 安装目录放到 PATH 最前面，优先于同名桌面启动命令：{0}",
+  "正在检查 CLI 状态…": "正在检查 CLI 状态…",
+  "更新 CLI": "更新 CLI",
+  "安装 CLI": "安装 CLI",
+  "卸载 CLI": "卸载 CLI",
+  "正在安装 CLI…": "正在安装 CLI…",
+  "正在卸载 CLI…": "正在卸载 CLI…",
+
   "Choose which versions to keep to continue syncing.": "选择要保留的版本后，才能继续同步。",
   "Keep all local versions": "全部保留本地",
   "Keep all cloud versions": "全部保留云端",

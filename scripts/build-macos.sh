@@ -36,4 +36,11 @@ flags="-s -w -extldflags=-mmacosx-version-min=$minimum -X racomi/internal/buildi
 oauth_client_id=${RACOMI_CLOUDFLARE_CLIENT_ID:-}
 case "$oauth_client_id" in *[!A-Za-z0-9._-]*) echo 'invalid RACOMI_CLOUDFLARE_CLIENT_ID' >&2; exit 1 ;; esac
 flags="$flags -X racomi/internal/desktop.cloudflareOAuthClientID=$oauth_client_id"
-CGO_ENABLED=1 GOARCH="$architecture" "${GO:-go}" build -trimpath -tags production -ldflags="$flags" -o "bin/$channel/racomi" .
+# Embed the console client in the application; installation remains an explicit
+# Settings action and works with atomic, single-app updates on every platform.
+cli_name=racomi
+if [ "$channel" = dev ]; then cli_name=racomi-dev; fi
+mkdir -p internal/cliinstall/payload "bin/$channel/cli"
+CGO_ENABLED=0 GOARCH="$architecture" "${GO:-go}" build -trimpath -ldflags="$flags" -o "bin/$channel/cli/$cli_name" ./cmd/racomi
+cp "bin/$channel/cli/$cli_name" internal/cliinstall/payload/racomi-cli.bin
+CGO_ENABLED=1 GOARCH="$architecture" "${GO:-go}" build -trimpath -tags production,bundledcli -ldflags="$flags" -o "bin/$channel/racomi" .

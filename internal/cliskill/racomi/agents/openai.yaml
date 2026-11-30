@@ -1,0 +1,4 @@
+interface:
+  display_name: "racomi"
+  short_description: "Manage racomi skills, deployments, backups and sync"
+  default_prompt: "Use $racomi to inspect my skill library and manage the requested deployments."

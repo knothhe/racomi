@@ -915,4 +915,10 @@ if (testParameters.has("skill-variants")) {
     },
   } satisfies Partial<typeof api>);
 }
+
+let fixtureCLI = { command: "racomi", path: "/test/home/.local/share/racomi/bin/racomi", installed: false, available: true, updateAvailable: false, onPath: false, conflict: "" };
+api.cliStatus = async () => ({ ...fixtureCLI });
+api.installCLI = async () => { fixtureCLI = { ...fixtureCLI, installed: true }; return { ...fixtureCLI }; };
+api.uninstallCLI = async () => { fixtureCLI = { ...fixtureCLI, installed: false }; return { ...fixtureCLI }; };
+
 await import("../src/main");

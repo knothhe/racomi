@@ -47,6 +47,23 @@
 
 正式版在“设置 → 关于”检查更新（默认每天一次，可关闭）。卸载时删除应用即可，本地数据与已部署技能会保留；如需移除部署，请先在应用中清空选择并应用。
 
+## CLI 与 Agent skill
+
+在 **设置 → 命令行工具** 查看安装路径并点击安装，使用 `racomi`（Dev 版为 `racomi-dev`）。应用启动、安装和升级不会自动安装终端命令或修改 shell／PATH；新版 CLI 也由用户在设置中明确更新。CLI 安装在独立目录；按设置提示将该目录放在 PATH 最前面，以优先使用 CLI 而非同名的旧桌面启动器。卸载 CLI 不影响技能库或已部署技能。
+
+CLI 通过本机鉴权连接复用正在运行的桌面应用；请先打开对应版本的 racomi。支持发现与导入、来源、技能、预设、项目与全局部署、快照、备份迁移、S3／R2 云同步和设置。输出默认是 JSON，各组提供 `--help`；详细命令与示例见 [CLI 指南](docs/cli.md)。
+
+```sh
+racomi --help
+racomi skills list
+racomi projects list
+racomi skill install         # 展示目标路径并确认后安装 racomi skill
+racomi skill update          # 更新为当前 CLI 内置的 skill
+racomi skill status
+```
+
+racomi skill 默认安装到 `~/.agents/skills/racomi`，可通过 `--agent codex|claude|cursor` 或 `--dir PARENT` 选择其他位置。自动化中可用 `--yes` 明确确认；更新会保护本地编辑和非 racomi 管理的文件。CLI 和 skill 都随应用发行，无需另行下载脚本。
+
 ## 从源码构建
 
 需要 **Go 1.26.8+、Node.js 22.12+、npm、GNU Make、Git**，另加平台工具链：

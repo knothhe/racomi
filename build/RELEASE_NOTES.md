@@ -1,3 +1,15 @@
+## Command-line access
+
+The optional `racomi` CLI covers discovery, sources, skills, presets, project and
+global deployments, backups, migration, cloud sync, and settings. Install, update,
+or uninstall it explicitly from **Settings → Command-line tools**; the app never
+changes PATH automatically. Put the displayed CLI directory first in PATH to
+take priority over an existing desktop launcher with the same name.
+
+Keep the desktop app running for library operations. Use `racomi --help` to get
+started, and `racomi skill install` / `racomi skill update` to manage the bundled
+racomi agent skill. Dev builds use `racomi-dev` and a separate data directory.
+
 ## Downloads
 
 | Platform | File | Requirements |

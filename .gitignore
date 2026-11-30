@@ -9,3 +9,5 @@
 .agents/
 .claude/
 /website/.wrangler/
+
+/internal/cliinstall/payload/

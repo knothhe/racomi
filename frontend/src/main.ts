@@ -103,6 +103,9 @@ let settingsBackups = false;
 let settingsAbout = false;
 let buildInfo: BuildInfo | undefined;
 let updaterState: UpdaterState | undefined;
+let cliStatus: import("./api").CLIStatus | undefined;
+let cliChangeRevision = 0;
+let loadedCLIRevision = 0;
 let guideTab: GuideTab = "start";
 let settingsDraft: AppSettings | null = null;
 let settingsWriteRevision = 0;
@@ -193,6 +196,7 @@ const stateChangingTasks = new Set([
 const hasPendingMutation = () => [...activeTasks].some((label) => stateChangingTasks.has(label));
 const skillSelectionActions = ["clear-selected-skills", "update-selected-skills", "remove-selected-skills"];
 const actionTasks: Record<string, string> = {
+  "install-cli": "正在安装 CLI…", "uninstall-cli": "正在卸载 CLI…",
   "update-selected-skills": "正在更新技能…", "remove-selected-skills": "正在移除技能…",
   "load-more-hub": "正在搜索 skills.sh…",
   "check-updates": "正在检查技能更新…", "refresh-source": "正在刷新来源…",
@@ -386,16 +390,18 @@ async function pollCloudSync() {
  if(document.body.dataset.lifecycleBlocked === "true") return;
   if (!data || cloudPollBusy || hasPendingMutation() || settingsAutosave.busy || selectionAutosave.busy) return;
   cloudPollBusy = true;
-  const revision = stateRevision, settingsRevision = settingsWriteRevision;
+  const revision = stateRevision, settingsRevision = settingsWriteRevision, cliRevision = cliChangeRevision;
   try {
     const next = await api.cloudSyncStatus();
     if (!data || revision !== stateRevision || settingsRevision !== settingsWriteRevision || hasPendingMutation() || settingsAutosave.busy || selectionAutosave.busy) return;
     const changed = JSON.stringify(next) !== JSON.stringify(data.cloudSync);
     data.cloudSync = next;
     if (changed) syncCloudConflictBanner();
-    if (!next.syncing && next.lastSyncAt !== loadedCloudSyncAt && !settingsDraft) {
+    if (!next.syncing && (next.lastSyncAt !== loadedCloudSyncAt || cliRevision !== loadedCLIRevision) && !settingsDraft) {
       const state = await api.state();
-      if (revision === stateRevision && settingsRevision === settingsWriteRevision && !hasPendingMutation() && !settingsAutosave.busy && !selectionAutosave.busy) accept(state);
+      if (revision === stateRevision && settingsRevision === settingsWriteRevision && !hasPendingMutation() && !settingsAutosave.busy && !selectionAutosave.busy) {
+        accept(state); loadedCLIRevision = cliRevision;
+      }
     } else if (changed) {
       const section = app.querySelector(".cloud-sync-section");
       if (section) section.outerHTML = cloudSyncSection(next);
@@ -509,7 +515,7 @@ function renderSettingsWorkspace(content: HTMLElement) {
   else content.innerHTML = `${settingsTabs()}<div id="settings-tab-panel" class="settings-tab-panel" role="tabpanel" tabindex="0"></div>`;
   const panel = content.querySelector<HTMLElement>("#settings-tab-panel")!;
   panel.setAttribute("aria-labelledby", settingsAbout ? "settings-tab-about" : settingsBackups ? "settings-tab-backups" : "settings-tab-general");
-  panel.innerHTML = settingsAbout ? aboutPage(buildInfo, updaterState) : !data ? loadingPage() : settingsBackups ? backupsPage() : settingsPage(settingsDraft || data!.state.settings, globalApplications(), data!.homeDir, data!.desktopPreferences);
+  panel.innerHTML = settingsAbout ? aboutPage(buildInfo, updaterState) : !data ? loadingPage() : settingsBackups ? backupsPage() : settingsPage(settingsDraft || data!.state.settings, globalApplications(), data!.homeDir, data!.desktopPreferences, cliStatus);
 }
 function guideTabNavigation() {
   return `<div class="tabs guide-tabs" role="tablist" aria-label="${e(t("指南"))}">${guideTabs.map((tab) => `<button type="button" id="guide-tab-${tab.id}" class="tab-button ${guideTab === tab.id ? "active" : ""}" data-action="guide-tab" data-tab="${tab.id}" role="tab" aria-controls="guide-tab-panel" aria-selected="${guideTab === tab.id}" tabindex="${guideTab === tab.id ? 0 : -1}">${e(t(tab.label))}</button>`).join("")}</div>`;
@@ -2196,6 +2202,14 @@ document.addEventListener("click", async (ev) => {
     if (!target.isConnected) [...app.querySelectorAll<HTMLButtonElement>('.settings-tabs [aria-selected="true"], .settings-nav-sub [aria-pressed="true"]')].find((button) => button.getClientRects().length)?.focus({ preventScroll: true });
     return;
   }
+  if (action === "refresh-cli") { await refreshCLI(); return; }
+  if (action === "install-cli" || action === "uninstall-cli") {
+    if (activeTasks.has("正在安装 CLI…") || activeTasks.has("正在卸载 CLI…")) return;
+    const installing = action === "install-cli";
+    const next = await task(installing ? "正在安装 CLI…" : "正在卸载 CLI…", () => installing ? api.installCLI() : api.uninstallCLI());
+    if (next) { cliStatus = next; render(); toast(t(installing ? "CLI 已安装。" : "CLI 已卸载。")); }
+    return;
+  }
   if (action === "check-application-updates") { await task("Checking application updates…", () => api.checkApplicationUpdates()); await refreshUpdater(); return; }
   if (action === "retry-settings") { settingsAutosave.retry(); return; }
   if (action === "clear-selected-skills") { bulkSkillSelection.clear(); render(); return; }
@@ -2564,4 +2578,14 @@ installLifecycle({
  dirty: ()=>!!modalRoot.querySelector('form[data-unsaved="true"]'),
  discard: ()=>closeModal(),
  error: message=>toast(message,true),
+});
+
+async function refreshCLI() {
+  try { cliStatus = await api.cliStatus(); if (currentPage === "settings" && !settingsBackups && !settingsAbout) render(); }
+  catch (err) { toast(tMessage(err instanceof Error ? err.message : String(err)), true); }
+}
+void refreshCLI();
+Events.On("racomi:cli-changed", () => {
+  cliChangeRevision++;
+  void pollCloudSync();
 });

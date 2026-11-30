@@ -1,5 +1,21 @@
 // Authored source strings are keys, matching Magpie's small dictionary API.
 export const en = {
+  "刷新": "Refresh",
+  "命令行工具": "Command-line tool",
+  "仅在点击安装后写入命令行工具，不会自动修改 PATH。使用 CLI 时请保持 racomi 运行。": "The CLI is installed only when you click Install. PATH is never changed automatically. Keep racomi running when using the CLI.",
+  "CLI 有可用更新，请点击更新。": "A CLI update is available. Click Update to install it.",
+  "CLI 已安装。": "CLI installed.",
+  "CLI 尚未安装。": "CLI is not installed.",
+  "CLI 已卸载。": "CLI uninstalled.",
+  "此开发构建未包含 CLI，请使用打包构建。": "This development build does not include the CLI. Use a packaged build.",
+  "请将 CLI 安装目录放到 PATH 最前面，优先于同名桌面启动命令：{0}": "Prepend the CLI installation directory to PATH so it takes priority over the desktop launcher with the same name: {0}",
+  "正在检查 CLI 状态…": "Checking CLI status…",
+  "更新 CLI": "Update CLI",
+  "安装 CLI": "Install CLI",
+  "卸载 CLI": "Uninstall CLI",
+  "正在安装 CLI…": "Installing CLI…",
+  "正在卸载 CLI…": "Uninstalling CLI…",
+
   "Choose which versions to keep to continue syncing.": "Choose which versions to keep to continue syncing.",
   "Keep all local versions": "Keep all local versions",
   "Keep all cloud versions": "Keep all cloud versions",

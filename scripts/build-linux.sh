@@ -34,5 +34,10 @@ if [ "$channel" = stable ]; then
 fi
 mkdir -p "bin/$channel"
 flags="-s -w -X racomi/internal/buildinfo.Version=$version -X racomi/internal/buildinfo.Number=$number -X racomi/internal/buildinfo.Commit=$commit -X racomi/internal/buildinfo.Dirty=$dirty -X racomi/internal/buildinfo.Channel=$channel -X racomi/internal/buildinfo.Executor=$executor -X racomi/internal/buildinfo.FeedURL=$feed -X racomi/internal/buildinfo.PublicKey=$key"
-CGO_ENABLED=1 GOARCH="$architecture" "${GO:-go}" build -trimpath -tags "$tags" -ldflags="$flags" -o "bin/$channel/racomi" .
+cli_name=racomi
+if [ "$channel" = dev ]; then cli_name=racomi-dev; fi
+mkdir -p internal/cliinstall/payload "bin/$channel/cli"
+CGO_ENABLED=0 GOARCH="$architecture" "${GO:-go}" build -trimpath -ldflags="$flags" -o "bin/$channel/cli/$cli_name" ./cmd/racomi
+cp "bin/$channel/cli/$cli_name" internal/cliinstall/payload/racomi-cli.bin
+CGO_ENABLED=1 GOARCH="$architecture" "${GO:-go}" build -trimpath -tags "$tags,bundledcli" -ldflags="$flags" -o "bin/$channel/racomi" .
 printf 'Built bin/%s/racomi (%s, GTK %s).\n' "$channel" "$version" "$gtk"
