@@ -23,12 +23,14 @@ type Status struct {
 	Available       bool   `json:"available"`
 	UpdateAvailable bool   `json:"updateAvailable"`
 	OnPath          bool   `json:"onPath"`
+	PathConfigured  bool   `json:"pathConfigured"`
 	Conflict        string `json:"conflict"`
 }
 
 type Installer struct {
 	Path    string
 	Payload []byte
+	home    string
 }
 type receipt struct {
 	ManagedBy string `json:"managedBy"`
@@ -58,7 +60,7 @@ func Current() (Installer, error) {
 		dir = filepath.Join(base, buildinfo.DataDirectoryName(), "bin")
 		name += ".exe"
 	}
-	return Installer{Path: filepath.Join(dir, name), Payload: bundledCLI}, nil
+	return Installer{Path: filepath.Join(dir, name), Payload: bundledCLI, home: home}, nil
 }
 func digest(data []byte) string         { h := sha256.Sum256(data); return hex.EncodeToString(h[:]) }
 func (i Installer) receiptPath() string { return i.Path + ".racomi-install.json" }
@@ -107,6 +109,7 @@ func (i Installer) status() (Status, error) {
 	}
 	s.Installed = true
 	s.UpdateAvailable = s.Available && r.SHA256 != digest(i.Payload)
+	s.PathConfigured = i.home != "" && i.pathConfigured()
 	return s, nil
 }
 func (i Installer) Install() (Status, error) {
@@ -119,11 +122,11 @@ func (i Installer) Install() (Status, error) {
 	if s.Conflict != "" {
 		return s, errors.New(s.Conflict)
 	}
+	if s.Installed && !s.UpdateAvailable {
+		return i.finishInstall()
+	}
 	if !s.Available {
 		return s, errors.New("CLI is not bundled in this build; build the packaged application first")
-	}
-	if s.Installed && !s.UpdateAvailable {
-		return s, nil
 	}
 	if err = os.MkdirAll(filepath.Dir(i.Path), 0755); err != nil {
 		return s, err
@@ -152,6 +155,18 @@ func (i Installer) Install() (Status, error) {
 		}
 		return s, err
 	}
+	return i.finishInstall()
+}
+
+func (i Installer) finishInstall() (Status, error) {
+	if i.home != "" {
+		if err := i.configurePath(true); err != nil {
+			// The command and receipt are already valid. The user can retry PATH
+			// setup without replacing the executable.
+			status, _ := i.status()
+			return status, fmt.Errorf("configure CLI PATH: %w", err)
+		}
+	}
 	return i.status()
 }
 func (i Installer) Uninstall() (Status, error) {
@@ -166,6 +181,11 @@ func (i Installer) Uninstall() (Status, error) {
 	}
 	if !s.Installed {
 		return s, nil
+	}
+	if i.home != "" {
+		if err := i.configurePath(false); err != nil {
+			return s, fmt.Errorf("remove CLI PATH setup: %w", err)
+		}
 	}
 	if err = os.Remove(i.Path); err != nil {
 		return s, err

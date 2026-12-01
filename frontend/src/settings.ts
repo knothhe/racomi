@@ -22,6 +22,31 @@ const directoryActions = (kind: "project" | "global", id: string, name: string) 
   return `<div class="settings-directory-actions"><button type="button" class="icon-button" data-action="edit-${kind}-directory" data-id="${e(id)}" title="${e(editLabel)}" aria-label="${e(editLabel)}">${icon("edit")}</button><button type="button" class="icon-button danger-quiet" data-action="delete-${kind}-directory" data-id="${e(id)}" title="${e(deleteLabel)}" aria-label="${e(deleteLabel)}">${icon("trash")}</button></div>`;
 };
 
+function cliSettings(cli?: CLIStatus) {
+  const status = !cli ? t("检查中…") : cli.installed ? t(cli.updateAvailable ? "有更新" : "已安装") : t(cli.available ? "未安装" : "此版本未包含 CLI");
+  const configurePath = cli?.installed && !cli.updateAvailable && !cli.pathConfigured;
+  const showInstall = cli && (!cli.installed || cli.updateAvailable || configurePath);
+  const label = t(configurePath ? "配置 PATH" : cli?.installed ? "更新 CLI" : "安装 CLI");
+  const refresh = e(t("刷新"));
+  return `<section class="settings-section" aria-labelledby="settings-cli-title">
+    <h2 id="settings-cli-title" class="settings-section-title">${e(t("命令行工具"))}</h2>
+    <div class="settings-group">
+      <div class="settings-row">
+        <div class="settings-row-copy">
+          <strong title="${e(cli?.path)}">${e(cli?.command || "racomi")}</strong>
+          <p>${e(status)}</p>
+          ${cli?.conflict ? `<p role="alert">${e(cli.conflict)}</p>` : ""}
+        </div>
+        <div class="settings-directory-actions">
+          ${showInstall ? `<button type="button" class="button" data-action="install-cli" ${(!cli.available && !configurePath) || cli.conflict ? "disabled" : ""}>${e(label)}</button>` : ""}
+          ${cli?.installed ? `<button type="button" class="button" data-action="uninstall-cli">${e(t("卸载 CLI"))}</button>` : ""}
+          <button type="button" class="icon-button" data-action="refresh-cli" title="${refresh}" aria-label="${refresh}">${icon("refresh")}</button>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
 export function settingsPage(settings: AppSettings, applications: GlobalApplication[], homeDir?: string, desktop?: DesktopPreferences, cli?: CLIStatus) {
   const family = settings.interfaceFont || "system";
   const fontFamilies = getInterfaceFonts();
@@ -53,12 +78,7 @@ export function settingsPage(settings: AppSettings, applications: GlobalApplicat
         </div>
       </section>
       ${desktop?.supported ? `<section class="settings-section" aria-labelledby="settings-desktop-title"><h2 id="settings-desktop-title" class="settings-section-title">${e(t("应用"))}</h2><div class="settings-group"><label class="settings-row"><span class="settings-row-copy"><strong>${e(t("轻量模式"))}</strong><span class="settings-row-description">${e(t(desktop.platform !== "darwin" ? "关闭窗口一分钟后释放页面，从托盘图标或再次启动 racomi 重新打开。" : "关闭窗口一分钟后释放页面，点击 Dock 图标重新打开。"))}</span></span><input class="settings-toggle" role="switch" type="checkbox" name="lightweight" aria-label="${e(t("轻量模式"))}" ${desktop.lightweight ? "checked" : ""}></label><label class="settings-row"><strong>${e(t("开机自启"))}</strong><input class="settings-toggle" role="switch" type="checkbox" name="open-at-login" aria-label="${e(t("开机自启"))}" ${desktop.openAtLogin ? "checked" : ""}></label></div></section>` : ""}
-      <section class="settings-section" aria-labelledby="settings-cli-title">
-        <h2 id="settings-cli-title" class="settings-section-title">${e(t("命令行工具"))}</h2>
-        <div class="settings-group">
-          <div class="settings-row"><div class="settings-row-copy"><strong>${e(cli?.command || "racomi")}</strong><p>${e(t("仅在点击安装后写入命令行工具，不会自动修改 PATH。使用 CLI 时请保持 racomi 运行。"))}</p>${cli ? `<code>${e(cli.path)}</code><p>${e(t(cli.installed ? cli.updateAvailable ? "CLI 有可用更新，请点击更新。" : "CLI 已安装。" : "CLI 尚未安装。"))}</p>${cli.conflict ? `<p role="alert">${e(cli.conflict)}</p>` : ""}${!cli.available ? `<p>${e(t("此开发构建未包含 CLI，请使用打包构建。"))}</p>` : ""}${!cli.onPath ? `<p>${e(t("请将 CLI 安装目录放到 PATH 最前面，优先于同名桌面启动命令：{0}", { 0: cli.path.replace(/[\\/][^\\/]+$/, "") }))}</p>` : ""}` : `<p>${e(t("正在检查 CLI 状态…"))}</p>`}</div><div class="settings-directory-actions">${cli ? `${!cli.installed || cli.updateAvailable ? `<button type="button" class="button" data-action="install-cli" ${!cli.available || cli.conflict ? "disabled" : ""}>${e(t(cli.installed ? "更新 CLI" : "安装 CLI"))}</button>` : ""}${cli.installed ? `<button type="button" class="button" data-action="uninstall-cli">${e(t("卸载 CLI"))}</button>` : ""}` : ""}<button type="button" class="button" data-action="refresh-cli">${e(t("刷新"))}</button></div></div>
-        </div>
-      </section>
+      ${cliSettings(cli)}
       <form id="settings-editor" class="settings-section" aria-labelledby="settings-deployment-title">
         <h2 id="settings-deployment-title" class="settings-section-title">${e(t("Deployment"))}</h2>
         <div class="settings-group">

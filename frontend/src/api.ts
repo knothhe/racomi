@@ -68,7 +68,7 @@ export interface CloudBackup { id: string; createdAt: string; skillCount: number
 export interface DirectoryOption { id: string; name: string; path: string; kind: "global" | "project"; description: string }
 export interface OmarchyTheme { colors: Record<string, string>; dark: boolean }
 export interface DesktopPreferences { lightweight: boolean; openAtLogin: boolean; supported: boolean; platform: string }
-export interface CLIStatus { command: string; path: string; installed: boolean; available: boolean; updateAvailable: boolean; onPath: boolean; conflict: string }
+export interface CLIStatus { command: string; path: string; installed: boolean; available: boolean; updateAvailable: boolean; onPath: boolean; pathConfigured: boolean; conflict: string }
 export interface BuildInfo { name: string; id: string; version: string; number: string; commit: string; dirty: boolean; channel: string; executor: string; os: string; arch: string; repository: string }
 export interface UpdaterState { available: boolean; reason: string; automatic: boolean; canCheck: boolean }
 export interface AppState {

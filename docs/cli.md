@@ -4,19 +4,13 @@ CLI 复用正在运行的桌面应用，覆盖发现、来源、技能、预设�
 
 ## 安装与连接
 
-在桌面应用的“设置 → 命令行工具”查看安装路径，明确点击安装。启动、升级应用不会自动安装或更新终端命令；更新后可在同一位置点击更新 CLI，或卸载。安装不会修改 shell 配置或 PATH。按设置中的提示将安装目录放在 PATH 的最前面，或直接调用显示的绝对路径。CLI 与旧桌面启动器同名；若旧启动器在 PATH 中更靠前，会打开桌面而不是执行 CLI，设置会提示这一情况。
+在桌面应用的“设置 → 命令行工具”点击安装，racomi 会为 zsh、Bash、fish 或 Windows 用户 PATH 配置 CLI 目录。重新打开终端后使用命令。已安装的 CLI 可点击「配置 PATH」。卸载会清理 racomi 添加的配置。
 
 - 正式版：`racomi`，Windows 为 `racomi.exe`。
 - Dev 版：`racomi-dev`，Windows 为 `racomi-dev.exe`。
 - 原有 `racomi`／`racomi-dev` 桌面启动器保留在原位置，CLI 使用独立目录，不覆盖它们。
 
-Unix 的 CLI 默认安装到 `~/.local/share/racomi/bin/racomi`，Dev 版为 `~/.local/share/racomi-dev/bin/racomi-dev`；设置了绝对路径 `XDG_DATA_HOME` 时以其替代 `~/.local/share`。Windows 使用 `%LOCALAPPDATA%/racomi/bin/racomi.exe` 或 `%LOCALAPPDATA%/racomi-dev/bin/racomi-dev.exe`。例如，使用默认 Unix 安装路径时，可按需把对应命令加入当前 shell：
-
-```sh
-export PATH="$HOME/.local/share/racomi/bin:$PATH"
-# Dev 版
-export PATH="$HOME/.local/share/racomi-dev/bin:$PATH"
-```
+Unix 的 CLI 默认安装到 `~/.local/share/racomi/bin/racomi`，Dev 版为 `~/.local/share/racomi-dev/bin/racomi-dev`。设置了绝对路径 `XDG_DATA_HOME` 时以其替代 `~/.local/share`。Windows 使用 `%LOCALAPPDATA%/racomi/bin/racomi.exe` 或 `%LOCALAPPDATA%/racomi-dev/bin/racomi-dev.exe`。如果终端仍解析到同名命令，也可以使用安装路径直接运行。
 
 以下示例使用正式版命令；Dev 版替换命令名。执行数据命令时保持对应桌面应用运行；关闭窗口后的轻量模式也可连接。CLI 不会自行启动应用。默认使用相同发行渠道的数据目录，指定其他桌面数据配置可用 `--data-dir /absolute/path` 或 `RACOMI_DATA_DIR`。
 

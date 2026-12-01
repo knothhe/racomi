@@ -2207,7 +2207,13 @@ document.addEventListener("click", async (ev) => {
     if (activeTasks.has("正在安装 CLI…") || activeTasks.has("正在卸载 CLI…")) return;
     const installing = action === "install-cli";
     const next = await task(installing ? "正在安装 CLI…" : "正在卸载 CLI…", () => installing ? api.installCLI() : api.uninstallCLI());
-    if (next) { cliStatus = next; render(); toast(t(installing ? "CLI 已安装。" : "CLI 已卸载。")); }
+    if (next) {
+      cliStatus = next;
+      render();
+      toast(t(installing ? "请重开终端。" : "CLI 已卸载。"));
+    } else {
+      await refreshCLI(false);
+    }
     return;
   }
   if (action === "check-application-updates") { await task("Checking application updates…", () => api.checkApplicationUpdates()); await refreshUpdater(); return; }
@@ -2580,9 +2586,9 @@ installLifecycle({
  error: message=>toast(message,true),
 });
 
-async function refreshCLI() {
+async function refreshCLI(reportError = true) {
   try { cliStatus = await api.cliStatus(); if (currentPage === "settings" && !settingsBackups && !settingsAbout) render(); }
-  catch (err) { toast(tMessage(err instanceof Error ? err.message : String(err)), true); }
+  catch (err) { if (reportError) toast(tMessage(err instanceof Error ? err.message : String(err)), true); }
 }
 void refreshCLI();
 Events.On("racomi:cli-changed", () => {
